@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; form-action 'none'; base-uri 'none'">
+<title>WhyTheBill — See exactly what changed on your bill</title>
+<meta name="description" content="Compare two CSV bills locally. Separate usage, rate changes, new items, removals and adjustments down to the last cent.">
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="./" aria-label="WhyTheBill home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#123e35"/><path d="M9 27h5v5H9zm0-8h5v5H9zm8 0h5v13h-5zm8-11h5v24h-5z" fill="#dbfc9e"/><path d="M8 14h8V8h5" fill="none" stroke="#fff" stroke-width="2"/></svg>WhyTheBill</a>
+<div class="actions"><button class="text" id="help">How it works</button><a href="#setup" class="text custom">For teams</a><a class="outline" href="https://github.com/azharu6368-ux/WhyTheBill" target="_blank" rel="noreferrer"><span aria-hidden="true">☆</span> GitHub ↗</a></div></nav></header>
+<main>
+<div class="intro"><div><div class="overline"><span class="pulse"></span> Local CSV comparison</div><h1>Why did the bill change?</h1><p class="muted">Compare two exports. Trace every difference back to a line item.</p></div>
+<div class="actions"><button id="reset" class="text" hidden>Clear &amp; reset</button><button class="primary" id="open"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 16V3M6 9l6-6 6 6M4 14v6h16v-6"/></svg>Compare your bills</button></div></div>
+<div class="bar"><div class="actions"><label for="sample" id="sampleLabel">Sample</label><select id="sample" aria-label="Sample or active comparison"><option value="cloud">Cloud invoice</option><option value="seats">Software seats</option><option value="agency">Vendor invoices</option></select></div><div class="actions"><button id="share" class="text">Share summary</button><button class="outline" id="download">↓ Export CSV</button></div></div>
+<section class="hero" aria-label="Bill comparison"><div class="net"><div class="eyebrow" id="headline">Net change</div><div class="number" id="diff">—</div><strong id="percent"></strong><div class="pair"><div>Previous<b id="before"></b></div><div>Current<b id="after"></b></div></div></div>
+<div class="drivers"><div class="spread"><h2>What moved the total</h2><div class="tick">✓ Reconciled</div></div>
+<div id="chart"></div><div class="legend"><span><i></i>Increase</span><span><i></i>Decrease</span><button id="calc" class="link">View math ↗</button></div></div></section>
+<div id="insight"><span class="arrow" aria-hidden="true">↳</span><span id="key"></span><button id="inspect" class="link">See breakdown ↓</button></div>
+<section id="ledger"><div class="spread tablehead"><div class="actions"><h2>Line items</h2><small id="count"></small></div><div class="actions filters"><input type="search" id="search" placeholder="Find an item" aria-label="Find an item" maxlength="180" autocomplete="off"><select id="view" aria-label="Show items"><option value="all">All items</option><option value="up">Increases</option><option value="down">Decreases</option><option value="rate">Rate changes</option><option value="extra">Adjustments</option><option value="new">Added or removed</option></select></div></div>
+<div class="tablebox"><table><thead><tr><th>Item</th><th>Previous</th><th>Current</th><th><button class="link" id="sort">Change ↕</button></th><th>Main driver</th><th aria-label="Details"></th></tr></thead><tbody id="rows"></tbody></table></div><div class="spread pager"><small id="status" role="status"></small><div class="actions"><button class="outline" id="prev">← Prev</button><button class="outline" id="next">Next →</button></div></div></section>
+<section id="setup" class="spread"><div><div class="overline">For finance &amp; engineering teams</div><h2>Keep your existing invoice format.</h2><p>Get a custom CSV adapter and a monthly change report for one vendor. Indicative setup ₹12,500, subject to scope.</p><small>Start with column names and a synthetic example. Keep real invoices private.</small></div>
+<a href="https://www.linkedin.com/in/umer-azhar-4174b7429/" target="_blank" rel="noreferrer" class="primary">Contact Umer ↗</a></section>
+<footer class="spread"><span>© 2026 Umer Azhar · <a href="https://github.com/azharu6368-ux/WhyTheBill/blob/main/LICENSE">Usage terms</a></span><span>Files are processed in your browser. No sign-in or tracking scripts.</span></footer>
+</main>
+<dialog id="import"><div class="spread"><h2>Compare your bills</h2><button class="close" aria-label="Close import">×</button></div>
+<p>Choose two CSV files or paste tables from a spreadsheet. Use a unique item ID on both sides. No files are sent to a server.</p>
+<div class="spread"><label>Currency <select id="currency" aria-label="Currency"></select></label><button id="template" class="link">↓ Sample CSV</button></div>
+<div class="importgrid"><section><label for="left">Previous bill</label><input type="file" accept=".csv,.tsv,.txt" aria-label="Previous file" id="leftFile"><textarea id="left" wrap="off" placeholder="item,quantity,unit_price&#10;Seats,12,100" spellcheck="false" autocomplete="off"></textarea></section>
+<section><label for="right">Current bill</label><input type="file" accept=".csv,.tsv,.txt" aria-label="Current file" id="rightFile"><textarea id="right" wrap="off" placeholder="item,quantity,unit_price&#10;Seats,15,110" spellcheck="false" autocomplete="off"></textarea></section></div>
+<small>Required headers: item, quantity, unit_price. Optional: amount, currency. Up to 5,000 rows and 2 MB per file. Plain numbers only. Use one currency for both bills.</small>
+<div id="error" role="alert"></div><div class="spread"><button class="link" id="fill">Fill example</button><button id="run" class="primary">Compare →</button></div></dialog>
+<dialog id="info"><div class="spread"><h2 id="heading"></h2><button class="close" aria-label="Close details">×</button></div><div id="details"></div></dialog>
+<dialog id="sharing"><div class="spread"><h2>Share the result</h2><button class="close" aria-label="Close sharing">×</button></div><p>Preview what will be copied. Only percentages are included by default. Even percentages can be sensitive.</p><label><input type="checkbox" id="include"> Include amounts</label><pre id="summary"></pre><div class="spread"><button id="card" class="outline">↓ Save PNG</button><button class="primary" id="copy">Copy summary</button></div><small id="copied" role="status"></small></dialog>
+<noscript>This local comparison needs JavaScript.</noscript></body></html>
